@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Un Cumpleaños Muy Feliz!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;700&display=swap');
+
+        /* --- Pantalla de Carga Mejorada --- */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #fde4e4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 1.5s ease-in-out, visibility 1.5s ease-in-out;
+            visibility: visible;
+            opacity: 1;
+        }
+
+        #loading-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .heart {
+            width: 100px;
+            height: 100px;
+            background-color: #ff6b81;
+            position: relative;
+            transform: rotate(-45deg);
+            animation: beat 1.4s ease-in-out infinite;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: "";
+            width: 100px;
+            height: 100px;
+            background-color: #ff6b81;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .heart::before {
+            top: -50px;
+            left: 0;
+        }
+
+        .heart::after {
+            top: 0;
+            left: 50px;
+        }
+        
+        @keyframes beat {
+            0%, 100% { transform: scale(1) rotate(-45deg); }
+            25% { transform: scale(1.1) rotate(-45deg); }
+            50% { transform: scale(1) rotate(-45deg); }
+            75% { transform: scale(0.9) rotate(-45deg); }
+        }
+
+        /* --- Estilos Generales --- */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fde4e4, #f5c7c7);
+            color: #444;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 90%;
+            margin: auto;
+            position: relative;
+            z-index: 1;
+            transform: scale(0.95);
+            opacity: 0;
+            animation: fadeInCard 1s 3s ease-out forwards;
+        }
+
+        @keyframes fadeInCard {
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #ff6b81;
+            font-size: clamp(2.5em, 8vw, 4em);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.7);
+            animation: textShine 3s infinite;
+        }
+        
+        @keyframes textShine {
+            0% { text-shadow: 2px 2px 0 #fff, 4px 4px 0 #ffb1b1; }
+            50% { text-shadow: 2px 2px 0 #fff, 6px 6px 0 #ffd1d1; }
+            100% { text-shadow: 2px 2px 0 #fff, 4px 4px 0 #ffb1b1; }
+        }
+
+        .message {
+            font-size: 1.2em;
+            line-height: 1.7;
+            color: #666;
+            margin: 30px 0;
+            min-height: 200px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        #photo-gallery {
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+        }
+        
+        #photo-gallery img {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border: 6px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s ease;
+            transform: translateY(50px) scale(0.5);
+            opacity: 0;
+        }
+        
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- Estilos para la Caja de Regalo Interactiva --- */
+        #gift-box-container {
+            margin-top: 30px;
+            cursor: pointer;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+            transition: transform 0.3s ease;
+        }
+
+        #gift-box-container:hover {
+            transform: scale(1.1);
+            animation-play-state: paused;
+        }
+
+        #gift-box-image {
+            width: 150px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .gift-text {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #ff6b81;
+            font-size: 1.1em;
+        }
+
+        /* --- Estilos para el Mensaje Final Oculto --- */
+        #final-message {
+            margin-top: 50px;
+            font-family: 'Pacifico', cursive;
+            font-size: 1.8em;
+            color: #ff6b81;
+            text-shadow: 1px 1px 0 #fff;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1.5s ease-out, transform 1.5s ease-out;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">
+        <div class="heart"></div>
+    </div>
+    
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="card">
+        <h1>¡Feliz Cumpleaños, Mamá!</h1>
+        <div class="message">
+            <span id="typed-message"></span>
+        </div>
+
+        <div id="gift-box-container">
+            <img src="https://i.postimg.cc/851hR6Yv/imagen-2025-10-16-211634360-preview-rev-1.png" alt="Caja de Regalo" id="gift-box-image">
+            <p class="gift-text">¡Haz clic en el regalo!</p>
+        </div>
+
+        <div id="photo-gallery">
+        </div>
+
+        <div id="final-message">
+            <p>...y por todos los recuerdos que nos quedan por crear.</p>
+            <p>¡Te amo, mamá!</p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/typed.js@2.0.16/dist/typed.umd.js"></script>
+
+    <script>
+        window.addEventListener('load', function() {
+            const overlay = document.getElementById('loading-overlay');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 3000);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const gallery = document.getElementById('photo-gallery');
+            const giftContainer = document.getElementById('gift-box-container');
+            const giftImage = document.getElementById('gift-box-image');
+            
+            const options = {
+                strings: [
+                    'Espero que tengas un día increíble, lleno de alegría y sorpresas.^1000 Sé que esto no es un regalo gigante, pero es algo que hice con todo mi cariño, usando lo que sé hacer, para demostrarte lo mucho que te amo.^1000 ¡Espero que me acompañes siempre!^1500<br><br><strong>Con todo mi amor, Tu hijo Ian</strong>'
+                ],
+                typeSpeed: 50,
+                startDelay: 3500,
+                loop: false,
+                showCursor: true,
+                cursorChar: '|',
+                contentType: 'html',
+            };
+
+            const typed = new Typed('#typed-message', options);
+
+            const imageUrls = [
+                "https://i.postimg.cc/CMvPjTbs/f601834f-3553-4956-b59c-52f8343fb094.jpg",
+                "https://i.postimg.cc/vmW294tP/779a4ddc-0d8e-4794-b82b-c24e919cb374.jpg",
+                "https://i.postimg.cc/j2Vzhcqc/db245776-de1b-4826-b0fc-d5099ee4789f.jpg",
+                "https://i.postimg.cc/sx9Z4RNv/fe80817b-bbad-4543-9a84-7f658ad03bd1.jpg",
+                "https://i.postimg.cc/g0XXBh7G/f8c26792-b32e-47cd-b999-41d28b145a6f.jpg"
+            ];
+
+            imageUrls.forEach(src => {
+                const img = new Image();
+                img.src = src;
+            });
+
+            giftContainer.addEventListener('click', function() {
+                giftImage.src = 'https://i.postimg.cc/8c5qhLwg/qweqewqe.png';
+
+                this.style.transition = 'transform 0.7s ease, opacity 0.7s ease';
+                this.style.transform = 'scale(0.8)';
+                this.style.opacity = '0';
+                setTimeout(() => this.style.display = 'none', 700);
+
+                imageUrls.forEach((url, index) => {
+                    setTimeout(() => {
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.alt = `Recuerdo ${index + 1}`;
+                        gallery.appendChild(img);
+                        
+                        requestAnimationFrame(() => {
+                           img.style.transform = 'translateY(0) scale(1)';
+                           img.style.opacity = '1';
+                        });
+                        
+                    }, index * 250);
+                });
+
+                const totalImageAnimationTime = imageUrls.length * 250;
+                setTimeout(() => {
+                    const finalMessage = document.getElementById('final-message');
+                    finalMessage.style.opacity = '1';
+                    finalMessage.style.transform = 'translateY(0)';
+                }, totalImageAnimationTime + 500);
+            });
+        });
+        
+        // --- Lógica del Confeti ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+        const colors = ["#ff6b81", "#f9ca24", "#7ed6df", "#badc58", "#ff7f50"];
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 7 + 3;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * 3 + 1;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.spin = Math.random() * 0.2 - 0.1;
+                this.angle = 0;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.angle += this.spin;
+                if (this.y > canvas.height) {
+                    this.y = -this.size;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 1.5);
+                ctx.restore();
+            }
+        }
+
+        function createParticles() {
+            for (let i = 0; i < 150; i++) {
+                particles.push(new Particle(Math.random() * canvas.width, Math.random() * -canvas.height));
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            createParticles();
+        });
+
+        createParticles();
+        animateConfetti();
+    </script>
+
+</body>
+</html>
